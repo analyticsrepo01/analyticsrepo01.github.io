@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saurabh Mangal · AI agents, evaluation & post-training</title>
+<meta name="description" content="Articles and code by Saurabh Mangal, AI Tech Lead at Google Cloud SEA: agent memory, context management, evaluation and post-training.">
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --accent:#1f3a5f; --line:#e3e7ee; --bg:#fbfbfa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Georgia, 'Iowan Old Style', serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  main { max-width:760px; margin:0 auto; padding:64px 24px 80px; }
+  h1 { font-size:2.3rem; margin:0 0 4px; letter-spacing:-.5px; }
+  .role { font-family: system-ui, sans-serif; color:var(--muted); margin:0 0 18px; }
+  .links a { font-family: system-ui, sans-serif; font-size:.92rem; color:var(--accent); margin-right:16px; text-decoration:none; border-bottom:1px solid transparent; }
+  .links a:hover { border-color:var(--accent); }
+  h2 { font-family: system-ui, sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); margin:48px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  .item { margin:0 0 22px; }
+  .item a.t { font-size:1.15rem; color:var(--ink); text-decoration:none; font-weight:600; }
+  .item a.t:hover { color:var(--accent); }
+  .item p { margin:4px 0 0; color:var(--muted); font-size:.98rem; }
+  .meta { font-family: system-ui, sans-serif; font-size:.78rem; color:var(--muted); }
+  footer { margin-top:56px; font-family: system-ui, sans-serif; font-size:.8rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Saurabh Mangal</h1>
+  <p class="role">AI Tech Lead, Google Cloud Southeast Asia · 18 years in ML · Singapore</p>
+  <p>I build and evaluate AI agents for enterprises, and research how to train models to manage their own context. This is where I publish what I learn.</p>
+  <p class="links">
+    <a href="https://medium.com/@saurabhm14">Medium</a>
+    <a href="https://github.com/analyticsrepo01">GitHub</a>
+    <a href="https://www.linkedin.com/in/saurabh-mangal-745a138">LinkedIn</a>
+  </p>
+
+  <h2>Articles</h2>
+  <div class="item">
+    <a class="t" href="https://analyticsrepo01.github.io/self-healing-application/">Why Self-Healing Apps Shouldn't Guess in the Dark</a>
+    <p>Agentic application architecture, part 2: batched error logs, sandboxed fix agents, and asking for clarification instead of guessing.</p>
+    <span class="meta">Nov 2026</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://analyticsrepo01.github.io/medium_memory_blog/">Memory Is Not Storage: The 6 Layers of Agentic Memory</a>
+    <p>Agentic application architecture, part 1: why long-context agents still fail on multi-day workflows, and how to govern memory by lifecycle.</p>
+    <span class="meta">Nov 2026</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://analyticsrepo01.github.io/medium_context_review/">Paper review: Letting Models Manage Their Own Context</a>
+    <p>An illustrated breakdown of NVIDIA's study on model-driven context management, "context anxiety", and suffix KV-cache reuse.</p>
+    <span class="meta">Nov 2026</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://saurabhm14.medium.com/where-should-the-dashboard-go-why-giving-ai-agents-better-gauges-wont-stop-them-from-crashing-46ce87658dd6">Where Should the Dashboard Go?</a>
+    <p>180 controlled trials on where agent state belongs in the prompt, and why being able to see the state doesn't change behaviour.</p>
+    <span class="meta">Nov 2026 · Medium</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://saurabhm14.medium.com/evaluating-ai-agents-a-comprehensive-guide-03a35ecc3a3a">Evaluating AI Agents: A Comprehensive Guide</a>
+    <p>How to measure agents beyond single-turn accuracy: trajectories, tool use, and production readiness.</p>
+    <span class="meta">Apr 2026 · Medium</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://saurabhm14.medium.com/guide-to-memory-in-ai-agents-building-intelligent-context-aware-systems-a0869a73cbac">Guide to Memory in AI Agents</a>
+    <p>Building context-aware agent systems: short-term, long-term and episodic memory patterns.</p>
+    <span class="meta">Mar 2026 · Medium</span>
+  </div>
+  <div class="item">
+    <a class="t" href="https://saurabhm14.medium.com/beyond-service-accounts-the-era-of-agentic-identity-in-cloud-9dec7716df4d">Beyond Service Accounts: The Era of Agentic Identity in Cloud</a>
+    <p>Why agents need their own identities, permissions and audit trails.</p>
+    <span class="meta">Mar 2026 · Medium</span>
+  </div>
+
+  <h2>Code</h2>
+  <div class="item">
+    <a class="t" href="https://github.com/analyticsrepo01/agentic-memory-guide">agentic-memory-guide</a>
+    <p>Production memory patterns and multi-tenant security for agentic systems.</p>
+  </div>
+  <div class="item">
+    <a class="t" href="https://github.com/analyticsrepo01/evals_agents">evals_agents</a>
+    <p>Agent evaluation frameworks.</p>
+  </div>
+  <div class="item">
+    <a class="t" href="https://github.com/analyticsrepo01/vertex-ai-gemma4-sft">vertex-ai-gemma4-sft</a>
+    <p>Supervised fine-tuning pipelines for Gemma 4 on H100 / A100.</p>
+  </div>
+  <div class="item">
+    <a class="t" href="https://github.com/analyticsrepo01/adk_training_002">adk_training_002</a>
+    <p>Enterprise agentic AI training materials used in customer bootcamps.</p>
+  </div>
+
+  <footer>Views are my own. · US patent US11210515B2 (AI computer vision for plantation analytics) · First-author RL publication, IJCA 2014</footer>
+</main>
+</body>
+</html>
