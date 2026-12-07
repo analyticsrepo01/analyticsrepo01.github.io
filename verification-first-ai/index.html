@@ -581,16 +581,16 @@
   <figure class="wide-figure">
     <img src="assets/gifs/gif_04_golden_question.gif" loading="lazy" alt="The Golden Question diagram showing solved auto code generation, growing auto review, the missing mergeability benchmark, and the strategic training twist" />
     <figcaption>
-      Figure 5 — Is there a universal benchmark for code review yet? Not yet — and the moment one exists, frontier model labs will immediately train on it.
+      Figure 5 — Early code-review benchmarks exist, but none yet hold up as an agreed gold standard for real-world mergeability — and the day one does, frontier model labs will immediately train on it.
     </figcaption>
   </figure>
 
   <p>
-    Closely tied to that is a second question: <strong>is there a real benchmark test for code review yet?</strong> Not yet — not one the industry trusts as a substitute for a seasoned maintainer.
+    Closely tied to that is a second question: <strong>do we have a code-review benchmark that actually holds up?</strong> Early open benchmarks have started to appear — including <a href="https://blog.github.com/ai-and-ml/github-copilot/reviewbench-an-open-benchmark-for-ai-code-review/">GitHub's ReviewBench</a> (219 real pull requests across 187 open-source repos) and Cognition's FrontierCode — and they are useful first steps for measuring localized comment precision and recall. What still does not hold up is a universally trusted gold standard for real-world <em>mergeability</em>: judging architectural fit, subtle regressions outside test scope, undocumented downstream callers, and six-month maintainability the way a seasoned maintainer does.
   </p>
 
   <p>
-    Notice the strategic twist behind why that benchmark matters so much. Frontier coding models got astonishingly strong at writing code so quickly because <strong>compilers and unit test suites are free verifiers</strong> — anything you can grade cheaply, labs can train against until models saturate it. The exact day we succeed at turning <em>"would a senior maintainer genuinely merge this?"</em> into a reliable, machine-checkable benchmark, frontier labs will immediately train models against it. Today's code-review rubric becomes tomorrow's default model behavior.
+    Notice the strategic twist behind why that benchmark matters so much. Frontier coding models got astonishingly strong at writing code so quickly because <strong>compilers and unit test suites are free verifiers</strong> — anything you can grade cheaply, labs can train against until models saturate it. The exact day a benchmark holds up at turning <em>"would a senior maintainer genuinely merge this?"</em> into a reliable, machine-checkable signal at scale, frontier labs will immediately train models against it. Today's code-review rubric becomes tomorrow's default model behavior.
   </p>
 
   <h2>6. Why Green Tests Still Lie (The Trust Gap in Numbers)</h2>
