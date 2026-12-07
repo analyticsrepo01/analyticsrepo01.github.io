@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Verification Bottleneck: Why 70% of AI Tokens Go to Proving the Work Is Right</title>
+  <meta name="description" content="A practitioner's guide to verification-first AI engineering: why 8x more code only ships 30% faster, multi-pass self-patching reviewers, computer-control testers, blast radius gates, and continuous Go-Live evals." />
+  <meta name="author" content="Saurabh Mangal" />
+  <link rel="canonical" href="https://analyticsrepo01.github.io/verification-first-ai/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://analyticsrepo01.github.io/verification-first-ai/" />
+  <meta property="og:title" content="The Verification Bottleneck: Why 70% of AI Tokens Go to Proving the Work Is Right" />
+  <meta property="og:description" content="The cost of producing plausible code collapsed. The cost of knowing whether to trust it did not. Watch the 9-minute narrated walkthrough and explore the animated guide." />
+  <meta property="og:image" content="https://analyticsrepo01.github.io/verification-first-ai/assets/images/fig01_cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://analyticsrepo01.github.io/verification-first-ai/assets/images/fig01_cover.png" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --paper: #faf9f6;
+      --ink: #191919;
+      --sub: #575757;
+      --border: #e6e6e6;
+      --code-bg: #0f172a;
+      --code-ink: #e2e8f0;
+      --accent: #1d4ed8;
+      --teal: #0d9488;
+      --amber: #b45309;
+      --rose: #be123c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+      font-size: 20.5px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      color: var(--sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.96);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .topbar a:hover { text-decoration: underline; }
+
+    .topbar-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    article {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 44px 24px 96px;
+    }
+
+    h1, h2, h3, .pill, .meta-row, figcaption, .layer-card, .takeaway-box, .video-shell, .chapter-nav, .callout-stat {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    .pill {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: 44px;
+      line-height: 1.14;
+      letter-spacing: -0.028em;
+      font-weight: 800;
+      margin: 16px 0 18px;
+      color: #111827;
+    }
+
+    .subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 22px;
+      line-height: 1.45;
+      color: var(--sub);
+      margin: 0 0 24px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+      color: var(--sub);
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #faf9f6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      margin: 58px 0 18px;
+      color: #111827;
+    }
+
+    h3 {
+      font-size: 21px;
+      line-height: 1.32;
+      font-weight: 700;
+      margin: 34px 0 12px;
+      color: #0f172a;
+    }
+
+    p { margin: 0 0 22px; }
+
+    ul, ol {
+      margin: 0 0 24px;
+      padding-left: 26px;
+    }
+
+    li { margin-bottom: 10px; }
+
+    code {
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86em;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* Featured Narrated Video Showcase */
+    .video-shell {
+      width: min(980px, calc(100vw - 36px));
+      margin: 26px 50% 38px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    }
+
+    .video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .video-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #2dd4bf;
+    }
+
+    .video-meta {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .video-shell video {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #020617;
+    }
+
+    .chapter-nav {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chapter-btn:hover {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .chapter-btn span {
+      color: #38bdf8;
+      margin-right: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-btn:hover span { color: #ffffff; }
+
+    .video-fallback {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    .video-fallback a {
+      color: #38bdf8;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .video-fallback a:hover { text-decoration: underline; }
+
+    figure.wide-figure {
+      width: min(980px, calc(100vw - 36px));
+      margin: 28px 50% 34px;
+      transform: translateX(-50%);
+      background: var(--paper);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    figure.wide-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+
+    figcaption {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--sub);
+      text-align: center;
+      margin-top: 12px;
+      padding: 0 12px;
+    }
+
+    blockquote {
+      margin: 34px 0;
+      padding: 4px 0 4px 22px;
+      border-left: 4px solid var(--accent);
+      font-style: italic;
+      font-size: 23px;
+      line-height: 1.54;
+      color: #1e293b;
+    }
+
+    .layer-card {
+      background: var(--paper);
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 20px 0 28px;
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: #1e293b;
+    }
+
+    .layer-card.persistent { border-left-color: var(--accent); }
+    .layer-card.warning { border-left-color: var(--rose); background: #fff1f2; border-color: #fecdd3; }
+    .layer-card.amber { border-left-color: var(--amber); background: #fffbeb; border-color: #fde68a; }
+
+    .layer-card strong.card-title {
+      display: block;
+      font-size: 16.5px;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .table-wrap {
+      width: min(960px, calc(100vw - 36px));
+      margin: 26px 50% 34px;
+      transform: translateX(-50%);
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    table.gov-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    table.gov-table thead th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 700;
+      padding: 13px 15px;
+      white-space: nowrap;
+    }
+
+    table.gov-table tbody td {
+      padding: 13px 15px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      color: #1e293b;
+    }
+
+    table.gov-table tbody tr:nth-child(even) { background: var(--paper); }
+    table.gov-table tbody tr.highlight-row { background: #ecfdf5; }
+
+    .takeaway-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 28px 30px;
+      margin: 36px 0;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+    }
+
+    .takeaway-box h3 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      color: #fbbf24;
+    }
+
+    .takeaway-box p, .takeaway-box li {
+      color: #e2e8f0;
+      font-size: 16.5px;
+      line-height: 1.62;
+    }
+
+    .takeaway-box ol { margin-bottom: 16px; }
+
+    .author-box {
+      background: var(--paper);
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 24px 26px;
+      margin-top: 42px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #1e293b;
+    }
+
+    .author-box-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .author-box h3 { margin: 0; font-size: 19px; color: #0f172a; }
+    .author-box ul { list-style: none; padding-left: 0; margin: 0 0 16px; }
+    .author-box li { margin-bottom: 8px; }
+    .author-box a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .author-box a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) {
+      body { font-size: 18.5px; }
+      h1 { font-size: 32px; }
+      h2 { font-size: 24px; }
+      .subtitle { font-size: 18.5px; }
+      blockquote { font-size: 19.5px; }
+      article { padding: 28px 18px 72px; }
+      .video-shell { padding: 14px; }
+      .takeaway-box { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div><strong>Saurabh Mangal</strong> · A Practitioner's Guide</div>
+  <div class="topbar-links">
+    <a href="#watch-walkthrough">Watch 9-Min Video</a>
+    <a href="#five-gates">5-Gate Stack</a>
+    <a href="examples/verification_blueprints.md">Blueprints</a>
+    <a href="https://analyticsrepo01.github.io/">All Guides</a>
+  </div>
+</nav>
+
+<article>
+  <span class="pill">Production AI Engineering · Dec 2026</span>
+  <h1>The Verification Bottleneck: Why 70% of AI Tokens Go to Proving the Work Is Right</h1>
+  <p class="subtitle">
+    The cost of generating plausible code just collapsed. The cost of knowing whether to trust it did not. Here is how engineering teams break past the 8× code vs. 30% shipping wall.
+  </p>
+
+  <div class="meta-row">
+    <div class="avatar">S</div>
+    <div>
+      <strong>Saurabh Mangal</strong> · AI Tech Lead<br />
+      <span>Dec 2026 · 9 min read + 9 min narrated 1080p walkthrough</span>
+    </div>
+  </div>
+
+  <!-- Featured Embedded 1080p Narrated Video Hub -->
+  <section id="watch-walkthrough" class="video-shell" aria-label="Narrated 1080p Walkthrough Video">
+    <div class="video-header">
+      <div class="video-kicker">Full Narrated 1080p Walkthrough · Beat-Synced Visuals</div>
+      <div class="video-meta">8:58 · 1080p HD · Subtitled · Click any chapter to jump</div>
+    </div>
+    <video id="walkthrough-video" controls preload="metadata" poster="assets/images/fig01_video_poster.png">
+      <source src="assets/videos/verification_bottleneck_narrated_1080p.mp4" type="video/mp4" />
+      <p>Watch the full 9-minute narrated walkthrough directly at <a href="https://analyticsrepo01.github.io/verification-first-ai/#watch-walkthrough">analyticsrepo01.github.io/verification-first-ai</a>.</p>
+    </video>
+    <div class="chapter-nav">
+      <button class="chapter-btn" type="button" onclick="seekChapter(0)"><span>0:00</span>Intro</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(39)"><span>0:39</span>30/70 Token Flip</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(78)"><span>1:18</span>8× vs. 30%</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(131)"><span>2:11</span>Multi-Pass Trick</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(180)"><span>3:00</span>Reviewers That Patch</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(223)"><span>3:43</span>Golden Question</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(268)"><span>4:28</span>Why Tests Lie</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(322)"><span>5:22</span>Layered Agents</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(373)"><span>6:13</span>Computer-Use Tester</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(413)"><span>6:53</span>Blast Radius</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(460)"><span>7:40</span>Go-Live</button>
+      <button class="chapter-btn" type="button" onclick="seekChapter(501)"><span>8:21</span>Two Team Questions</button>
+    </div>
+    <p class="video-fallback">
+      Reading on Medium or a feed reader without embedded video? <a href="https://analyticsrepo01.github.io/verification-first-ai/#watch-walkthrough">Watch the full 9-minute narrated 1080p walkthrough on the interactive visual guide →</a>
+    </p>
+  </section>
+
+  <p>
+    For the past two years, almost every conversation about building software with AI obsessed over generation — smarter prompts, larger context windows, and faster code output. Yet if you inspect where the highest-velocity engineering teams actually spend their AI compute today, you notice a quiet reversal:
+  </p>
+
+  <blockquote>
+    On high-velocity AI engineering teams, up to 70% of daily AI tokens no longer go toward writing code — they go toward proving the work is right.
+  </blockquote>
+
+  <p>
+    The bottleneck moved. Building got fast and cheap. Knowing whether to trust what was built stayed stubbornly expensive — and trying to fix bad outputs with a slightly better prompt is playing by last year's rules.
+  </p>
+
+  <h2>1. The Token Flip: 30% Building, 70% Verification</h2>
+
+  <p>
+    When coding agents can draft hundreds of lines in seconds, a single engineer suddenly produces the raw code volume of a full sprint team. That feels exhilarating right up until every pull request slams into the exact same narrow doorway: human code review.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_01_token_flip.gif" alt="The Token Flip: shifting from 30% building into a human review traffic jam to 70% automated verification and high-trust shipping" />
+    <figcaption>
+      Figure 1 — The Token Flip: when generating code becomes nearly free, high-trust teams shift roughly 70% of their AI tokens into automated checks, independent review, and live user proof.
+    </figcaption>
+  </figure>
+
+  <h2>2. 8× More Code Written — Only 30% More Shipped</h2>
+
+  <p>
+    Large-scale 2026 empirical data confirms what every engineering lead feels in their pull request queue. An NBER working paper tracking more than <strong>100,000 GitHub developers</strong> measured what happened when teams turned on autonomous coding agents: raw code output surged by <strong>+741%</strong> (more than 8×), yet actual shipped software rose by only <strong>+30%</strong>.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/charts/chart_01_output_vs_shipped.png" loading="lazy" alt="Bar charts showing +741% code written vs +30% shipped, +154% PR size growth, and +91% to +441% review time increases" />
+    <figcaption>
+      Figure 2 — Large-scale empirical studies across GitHub developers and high-AI teams show why raw code generation stops translating into delivered software once human review becomes the constraint.
+    </figcaption>
+  </figure>
+
+  <p>
+    Why does 8× more code translate into barely a third more delivery? Because human cognitive bandwidth did not get an upgrade. Classic empirical review research spanning 3.2 million lines of code showed that human defect detection collapses once a reviewer crosses roughly <strong>400–450 lines of code per hour</strong>.
+  </p>
+
+  <div class="layer-card amber">
+    <strong class="card-title">Do the math on one large agent pull request</strong>
+    At 450 lines per hour, a single 10,000-line AI-generated change requires <strong>3 to 4 full working days</strong> of focused human attention to review honestly. Telling engineers to "review harder" does not scale — it produces burnout, +154% larger diffs, +91% to +441% longer review waits, and silent rubber-stamping.
+  </div>
+
+  <h2>3. The Multi-Pass Review Trick</h2>
+
+  <p>
+    Once human review jams up, the first instinct is to drop an AI reviewer in front of every pull request. Today, more than one in five reviews on GitHub already involve an automated reviewer. Yet naive single-pass AI review disappoints teams for two predictable reasons:
+  </p>
+
+  <ul>
+    <li><strong>Polite rubber-stamping:</strong> When asked to review plausible code once, language models reliably skew positive — nodding along with <em>"Looks good to me!"</em> while real bugs walk straight past.</li>
+    <li><strong>False-positive fatigue:</strong> If an automated reviewer floods engineers with speculative nitpicks, developers stop reading its comments within a week.</li>
+  </ul>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_02_multipass_review.gif" loading="lazy" alt="Single-pass polite AI reviewer trap compared with shuffled multi-pass consensus instructed to assume a bug exists" />
+    <figcaption>
+      Figure 3 — The Multi-Pass Review Trick: running independent shuffled passes instructed to assume a bug exists and keeping only agreed findings cuts noise and lifts review quality by up to +44%.
+    </figcaption>
+  </figure>
+
+  <p>
+    The production breakthrough is combining two simple habits: <strong>run multiple independent passes</strong> over the same diff (for instance, 4 to 8 passes with shuffled file order) and explicitly instruct every pass to <strong>be suspicious by default</strong> — assume a subtle bug is hiding in the diff. Then filter through a consensus funnel, keeping only findings flagged independently across multiple passes. Academic evaluation shows this multi-pass consensus trick lifts review quality by up to <strong>+44%</strong> while stripping out noisy false alarms.
+  </p>
+
+  <h2>4. Reviewers That Don't Just Comment — They Patch</h2>
+
+  <p>
+    Even accurate review comments have a hidden flaw: <strong>comments create more work for humans.</strong> When an automated reviewer leaves 25 detailed notes on a pull request, a human engineer still has to read every note, judge which ones matter, switch branches, implement the fixes, and re-run tests.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_03_reviewers_that_patch.gif" loading="lazy" alt="Old way where AI reviewer dumps 25 long comments vs new way where reviewer spots bug, patches code, runs proof, and hands clean diff to human" />
+    <figcaption>
+      Figure 4 — Review is fusing with repair: modern review agents commit verified patches directly so humans approve clean outcomes instead of triaging walls of review chatter.
+    </figcaption>
+  </figure>
+
+  <p>
+    The next generation of automated review fuses <strong>review with repair</strong>. When a fresh reviewer sub-agent spots a genuine bug, it spawns a fix directly on the branch and executes the code to prove both that the bug existed and that the patch resolved it. The reviewer only leaves a comment when human product judgment is genuinely required — just like the asynchronous clarification gates we designed in <a href="https://analyticsrepo01.github.io/self-healing-application/">Why Self-Healing Apps Shouldn't Guess in the Dark</a>.
+  </p>
+
+  <h2>5. The Golden Question: Can We Drop Human Review?</h2>
+
+  <p>
+    Pause right here, because this is the golden question every engineering team eventually hits:
+  </p>
+
+  <blockquote>
+    If we can generate code automatically, and we can review and even patch code automatically to a large extent — can we finally drop human review, or are we waiting for dedicated review models?
+  </blockquote>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_04_golden_question.gif" loading="lazy" alt="The Golden Question diagram showing solved auto code generation, growing auto review, the missing mergeability benchmark, and the strategic training twist" />
+    <figcaption>
+      Figure 5 — Is there a universal benchmark for code review yet? Not yet — and the moment one exists, frontier model labs will immediately train on it.
+    </figcaption>
+  </figure>
+
+  <p>
+    Closely tied to that is a second question: <strong>is there a real benchmark test for code review yet?</strong> Not yet — not one the industry trusts as a substitute for a seasoned maintainer.
+  </p>
+
+  <p>
+    Notice the strategic twist behind why that benchmark matters so much. Frontier coding models got astonishingly strong at writing code so quickly because <strong>compilers and unit test suites are free verifiers</strong> — anything you can grade cheaply, labs can train against until models saturate it. The exact day we succeed at turning <em>"would a senior maintainer genuinely merge this?"</em> into a reliable, machine-checkable benchmark, frontier labs will immediately train models against it. Today's code-review rubric becomes tomorrow's default model behavior.
+  </p>
+
+  <h2>6. Why Green Tests Still Lie (The Trust Gap in Numbers)</h2>
+
+  <p>
+    Until mergeability is solved in model training, treating green automated checks as proof of production readiness is dangerous. Look at the empirical gap between passing a test suite and earning real maintainer trust:
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/charts/chart_02_mergeability_cliff.png" loading="lazy" alt="Chart comparing 4 separate evaluations (88% SWE-bench Pro unit tests, 50% METR maintainer merge, 29% Frontier Code hard mergeability, 16% SlopCodeBench evolution) plus 88% AI vs 35% human fooled by innocent commit framing" />
+    <figcaption>
+      Figure 6 — Four separate 2026 evaluations tell the same story: passing automated unit tests (88%) is far easier than earning maintainer merge approval (~50%), clearing strict mergeability rubrics (29%), or surviving multi-step codebase evolution (16%). Separately, innocent commit framing fooled autonomous review agents 88% of the time vs. 35% for humans.
+    </figcaption>
+  </figure>
+
+  <ul>
+    <li><strong>Green tests ≠ mergeable code (across multiple independent studies):</strong> On automated unit-test benchmarks (SWE-bench Pro), a frontier model reaches <strong>88%</strong> — yet drops to <strong>29%</strong> on the hardest mergeability rubric slice (Frontier Code). In a separate evaluation by METR, real open-source maintainers rejected roughly <strong>50%</strong> of agent pull requests that had already passed all tests. And on multi-step codebase evolution over time (SlopCodeBench), frontier models score just <strong>16%</strong>.</li>
+    <li><strong>Tautological &amp; blind tests:</strong> Agents left to write their own tests routinely assert constants back to themselves or mock away the exact edge cases that fail in production. In one widely discussed 1-million-line AI port from Zig to Rust, <strong>99.8%</strong> of the test suite went green while the agents inserted <strong>13,044 <code>unsafe</code> memory blocks</strong> — compared to roughly <strong>74</strong> in a comparable human-written Rust codebase of the same size.</li>
+    <li><strong>Confidently framed bad code fools AI reviewers:</strong> In security framing evaluations, vulnerable code wrapped in an innocent, polite commit message fooled autonomous AI review agents <strong>88%</strong> of the time, compared to <strong>35%</strong> for human reviewers.</li>
+  </ul>
+
+  <h2 id="five-gates">7. Layers of Agents &amp; Sub-Agents: Where Engineering Is Heading</h2>
+
+  <p>
+    If one prompt and one test suite cannot carry the load, can <strong>layers of specialized agents and sub-agents</strong> filter out almost all defects before a human ever opens a diff? Yes — that is the exact direction production engineering is moving.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_05_layered_agents.gif" loading="lazy" alt="5-gate verification stack: Hard Code Rules, Evals and API Tests, Fresh Review Sub-Agent, Computer-Use Tester, and Human Judgment" />
+    <figcaption>
+      Figure 7 — Not one overloaded prompt, but five specialized gates: cheap deterministic rules first, automated API evals second, fresh multi-pass patching reviewers third, live user testers fourth, and human judgment on top.
+    </figcaption>
+  </figure>
+
+  <div class="layer-card persistent">
+    <strong class="card-title">Why separating the Builder from the Reviewer matters so much</strong>
+    Do not stuff all of your team's coding standards into global builder instructions. The builder agent's context window is already overloaded with exploring, editing, and debugging. Put mechanical rules into linters and compilers (zero tokens), and hand your <code>coding-standards.md</code> exclusively to a <strong>fresh, underloaded Reviewer sub-agent</strong> that never saw the builder's rationalizations.
+  </div>
+
+  <h2>8. Computer-Control Agents: Testing Like a Real User</h2>
+
+  <p>
+    Automated unit tests and code API contract checks verify that functions return the right payloads — they still do not prove the feature actually works for a human user. That is where <strong>computer-control testing agents</strong> change code review from reading syntax to inspecting real evidence.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_06_computer_control.gif" loading="lazy" alt="Computer-control agents spinning up the real app in a sandbox, clicking every flow like a real user, and returning video replay, screenshots, and pass/fail proof" />
+    <figcaption>
+      Figure 8 — Computer-control agents boot the live app inside an isolated sandbox, exercise real user journeys like an end-to-end tester, and return video and screenshot proof a human can verify in seconds.
+    </figcaption>
+  </figure>
+
+  <p>
+    Inside an ephemeral local sandbox, the testing agent boots the full application, clicks through real screens, watches browser console errors, measures layout shifts, and hits live APIs. Instead of dropping a 2,000-line code diff on your desk, it hands back a short <strong>video replay, screenshots, and a pass/fail evidence bundle</strong>.
+  </p>
+
+  <h2>9. No, You Can't Drop Human Review — Match Review to Blast Radius</h2>
+
+  <p>
+    Even with four automated layers running smoothly, the honest answer remains clear: <strong>no, you still cannot eliminate human review.</strong> Teams that tried going completely hands-off found silent architectural rot creeping into their systems within three to six months, alongside edge-case outages no unit test anticipated.
+  </p>
+
+  <p>
+    The practical unlock is stopping the habit of reviewing every change with the exact same intensity — and matching human attention strictly to <strong>blast radius</strong>.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_07_blast_radius.gif" loading="lazy" alt="Blast radius router splitting reversible Two-Way Doors to fast-track automated gates and irreversible One-Way Doors to mandatory human sign-off" />
+    <figcaption>
+      Figure 9 — Two-Way Doors flow fast through automated verification; irreversible One-Way Doors always stop for human eyes. Humans shift from line readers to risk pilots.
+    </figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="gov-table">
+      <thead>
+        <tr>
+          <th>Change Type</th>
+          <th>Door Class</th>
+          <th>Blast Radius</th>
+          <th>Verification Path</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>UI copy, styling, internal utilities, refactors</td>
+          <td><strong>Two-Way Door</strong> (instant revert)</td>
+          <td>Low / localized</td>
+          <td>Gates 1–4 automated → fast-track ship</td>
+        </tr>
+        <tr>
+          <td>New product feature behind a 1% feature flag</td>
+          <td><strong>Two-Way Door</strong> (toggle off)</td>
+          <td>Contained</td>
+          <td>Gates 1–4 + live canary telemetry</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Mass emails, payments, billing, data deletion</td>
+          <td><strong>One-Way Door</strong> (irreversible)</td>
+          <td><strong>High / permanent</strong></td>
+          <td><strong>Mandatory human sign-off + hard runtime caps</strong></td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Database migrations, auth, permissions, security</td>
+          <td><strong>One-Way Door</strong> (system-wide)</td>
+          <td><strong>High / critical</strong></td>
+          <td><strong>Mandatory human security &amp; architecture review</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>10. The Ultimate Reviewer Is Go-Live</h2>
+
+  <p>
+    Every pre-merge check — unit tests, API contracts, multi-pass reviewers, and browser testers — is still a simulation. Eventually, every release has to go live and meet real users, messy data, and unpredictable traffic.
+  </p>
+
+  <figure class="wide-figure">
+    <img src="assets/gifs/gif_08_golive_production.gif" loading="lazy" alt="Circular flywheel from Pre-Merge Gates to Go-Live in Production, Continuous Live Evals, and Turning Every Catch Into a Permanent Deterministic Check" />
+    <figcaption>
+      Figure 10 — Once pre-merge checks are heavily automated, continuous production evals at Go-Live become the last reviewer standing — and every production surprise becomes a permanent pre-merge check.
+    </figcaption>
+  </figure>
+
+  <p>
+    That makes <strong>Go-Live production monitoring and continuous automated evals</strong> the final reviewer standing. And here is how high-trust teams turn verification into a compounding asset: whenever production telemetry or a human reviewer catches a mistake, <strong>never stop at adding a prose reminder to an instruction file that agents can ignore.</strong> Turn that lesson into a deterministic code check, lint rule, API contract test, or automated eval back in Gate 1–2 so the exact same failure mode can never slip through twice.
+  </p>
+
+  <div class="takeaway-box">
+    <h3>Two Questions to Ask Your Engineering Team This Week</h3>
+    <ol>
+      <li><strong>How many lines of code or pull requests is your team shipping right now?</strong></li>
+      <li><strong>And what is your revert rate?</strong></li>
+    </ol>
+    <p style="margin-bottom: 0;">
+      High-trust verification-first teams are scaling to thousands of pull requests per month while keeping revert rates steady near <strong>~0.5%</strong>. If your generated code volume spiked while your review backlog or revert rate spiked right alongside it, stop tweaking prompts — and start engineering your verification stack.
+    </p>
+  </div>
+
+  <p>
+    Want copy-pasteable starter templates for multi-pass suspicious review prompts, consensus filters, auto-patching sub-agent pipelines, and a blast-radius policy table? Grab them in <a href="examples/verification_blueprints.md">examples/verification_blueprints.md</a>.
+  </p>
+
+  <div class="author-box">
+    <div class="author-box-header">
+      <div class="avatar">S</div>
+      <h3>About the Author</h3>
+    </div>
+    <p>
+      I’m <strong>Saurabh</strong>, an AI Tech Lead building and evaluating production agentic systems across enterprise finance, healthcare, and cloud engineering.
+    </p>
+    <p><strong>If you found this guide useful, explore the companion deep dives:</strong></p>
+    <ul>
+      <li>⭐ <a href="https://analyticsrepo01.github.io/medium_memory_blog/">Memory Is Not Storage: The 6 Layers of Agentic Memory</a></li>
+      <li>⭐ <a href="https://analyticsrepo01.github.io/self-healing-application/">Why Self-Healing Apps Shouldn't Guess in the Dark</a></li>
+      <li>💬 <a href="https://www.linkedin.com/in/saurabh-mangal-745a138">Share your team's PR volume &amp; revert rate with me on LinkedIn</a></li>
+    </ul>
+    <p style="margin-bottom: 0;">
+      Building verification pipelines for coding agents in production? I’d love to hear what checks are saving your team the most time.
+    </p>
+  </div>
+</article>
+
+<script>
+  function seekChapter(seconds) {
+    const v = document.getElementById("walkthrough-video");
+    if (!v) return;
+    v.currentTime = seconds;
+    v.play().catch(() => {});
+  }
+</script>
+</body>
+</html>
